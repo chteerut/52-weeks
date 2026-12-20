@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chteerut.github.io/52-weeks/week-02-short-trip-packing/sitemap.txt
