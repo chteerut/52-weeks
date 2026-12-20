@@ -101,3 +101,30 @@ if (list) {
   reset.onclick = () => { boxes.forEach(b=>b.checked=false); update() }
   reset.parentElement.hidden = false
 }
+
+// Day 1: clothes count helper. Fills the 4 quantity boxes (tops, bottoms, underwear, socks).
+const calc = document.querySelector('#calc')
+const zones = document.querySelector('.pack-zones')
+if (calc && zones) {
+  const qty = [...zones.querySelectorAll('[type=number]')].slice(0, 4)
+  const th = document.documentElement.lang === 'th'
+  const extra = th
+    ? { mild: 'เสื้อคลุมบาง 1 ตัว เผื่อห้องแอร์', hot: 'หมวกหรือร่มกันแดด', cool: 'เสื้อกันหนาวหรือแจ็กเก็ต 1 ตัว', rain: 'ร่มพับหรือเสื้อกันฝน และถุงใส่ของเปียก' }
+    : { mild: 'a light layer for air-conditioned rooms', hot: 'a hat or sun umbrella', cool: 'a warm jumper or jacket', rain: 'a folding umbrella or rain jacket, and a bag for wet things' }
+  document.querySelector('#calc-go').onclick = () => {
+    const input = document.querySelector('#calc-days')
+    const days = Math.min(14, Math.max(1, Math.round(Number(input.value) || 3)))
+    input.value = days
+    const weather = document.querySelector('#calc-weather').value
+    const c = document.querySelector('#calc-wash').checked ? Math.min(days, 3) : days
+    const n = [c + (weather === 'hot' ? 1 : 0), Math.max(1, Math.ceil(c / 2)), c + 1, c + 1 + (weather === 'rain' ? 1 : 0)]
+    if (qty.length === 4) {
+      qty.forEach((box, i) => { box.value = n[i] })
+      qty[0].dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    document.querySelector('#calc-out').textContent = th
+      ? 'เติมแล้ว: เสื้อ ' + n[0] + ' ตัว, กางเกงหรือกระโปรง ' + n[1] + ' ตัว, ชุดชั้นใน ' + n[2] + ' ชุด, ถุงเท้า ' + n[3] + ' คู่\nของเพิ่มที่ควรนึกถึง: ' + extra[weather]
+      : 'Filled in: ' + n[0] + ' tops, ' + n[1] + ' trousers or skirts, ' + n[2] + ' sets of underwear, ' + n[3] + ' pairs of socks.\nAlso think about: ' + extra[weather] + '.'
+  }
+  calc.hidden = false
+}
