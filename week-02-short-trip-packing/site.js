@@ -111,20 +111,77 @@ if (calc && zones) {
   const extra = th
     ? { mild: 'เสื้อคลุมบาง 1 ตัว เผื่อห้องแอร์', hot: 'หมวกหรือร่มกันแดด', cool: 'เสื้อกันหนาวหรือแจ็กเก็ต 1 ตัว', rain: 'ร่มพับหรือเสื้อกันฝน และถุงใส่ของเปียก' }
     : { mild: 'a light layer for air-conditioned rooms', hot: 'a hat or sun umbrella', cool: 'a warm jumper or jacket', rain: 'a folding umbrella or rain jacket, and a bag for wet things' }
-  document.querySelector('#calc-go').onclick = () => {
-    const input = document.querySelector('#calc-days')
-    const days = Math.min(14, Math.max(1, Math.round(Number(input.value) || 3)))
-    input.value = days
-    const weather = document.querySelector('#calc-weather').value
-    const c = document.querySelector('#calc-wash').checked ? Math.min(days, 3) : days
-    const n = [c + (weather === 'hot' ? 1 : 0), Math.max(1, Math.ceil(c / 2)), c + 1, c + 1 + (weather === 'rain' ? 1 : 0)]
-    if (qty.length === 4) {
-      qty.forEach((box, i) => { box.value = n[i] })
-      qty[0].dispatchEvent(new Event('input', { bubbles: true }))
+  const d = calc.querySelector('#calc-days')
+  function run(fill) {
+    const days = Math.min(14, Math.max(1, Math.round(Number(d.value) || 3)))
+    if (fill) d.value = days
+    const w = calc.querySelector('[name=calc-weather]:checked').value
+    const c = calc.querySelector('#calc-wash').checked ? Math.min(3, days) : days
+    const n = [c + (w === 'hot' ? 1 : 0), Math.ceil(c/2), c+1, c+1+(w === 'rain' ? 1 : 0)]
+    if (fill) {
+      qty.forEach((box,i) => box.value = n[i])
+      qty[0].dispatchEvent(new Event('input',{bubbles:true}))
     }
-    document.querySelector('#calc-out').textContent = th
-      ? 'เติมแล้ว: เสื้อ ' + n[0] + ' ตัว, กางเกงหรือกระโปรง ' + n[1] + ' ตัว, ชุดชั้นใน ' + n[2] + ' ชุด, ถุงเท้า ' + n[3] + ' คู่\nของเพิ่มที่ควรนึกถึง: ' + extra[weather]
-      : 'Filled in: ' + n[0] + ' tops, ' + n[1] + ' trousers or skirts, ' + n[2] + ' sets of underwear, ' + n[3] + ' pairs of socks.\nAlso think about: ' + extra[weather] + '.'
+    const prefix = fill ? (th?'เติมแล้ว: ':'Filled in: ') :
+      (th?'ตัวอย่างสำหรับ '+days+' วัน: ':'Suggested for '+days+(days===1?' day: ':' days: '))
+    document.querySelector('#calc-out').textContent = prefix + (th
+      ? 'เสื้อ '+n[0]+' ตัว, กางเกงหรือกระโปรง '+n[1]+' ตัว, ชุดชั้นใน '+n[2]+' ชุด, ถุงเท้า '+n[3]+' คู่'
+      : n[0]+(n[0]===1?' top, ':' tops, ')
+        +(n[1]===1?'1 pair of trousers or a skirt, ':n[1]+' trousers or skirts, ')
+        +n[2]+' sets of underwear, '+n[3]+' pairs of socks.')
+    document.querySelector('#calc-extra').textContent = th ? 'ของเพิ่มที่ควรนึกถึง: '+extra[w] : 'Also think about: '+extra[w]+'.'
+    const strip = document.querySelector('#strip')
+    strip.replaceChildren()
+    function card(title, items, spare=false) {
+      const li = document.createElement('li')
+      li.className = spare ? 'day spare' : 'day'
+      const heading = document.createElement('b')
+      heading.textContent = title
+      const ul = document.createElement('ul')
+      for (const [text,reuse] of items) {
+        const row = document.createElement('li')
+        row.textContent = text
+        if (reuse) row.className = 're'
+        ul.append(row)
+      }
+      li.append(heading,ul)
+      strip.append(li)
+    }
+    const top = th?'เสื้อ 1 ตัว':'1 top'
+    const underwear = th?'ชุดชั้นใน 1 ชุด':'1 set of underwear'
+    const socks = th?'ถุงเท้า 1 คู่':'1 pair of socks'
+    for (let i=1;i<=days;i++) {
+      const p = Math.ceil(i/2)
+      const pair = th ? (i%2?'กางเกงหรือกระโปรง ตัวที่ '+p:'ตัวที่ '+p+' ใส่ซ้ำ')
+        : (i%2?'Trousers or skirt '+p:'Pair '+p+' (wear again)')
+      card((th?'วัน ':'Day ')+i,i>c ? [[th?'ใส่ชุดที่ซักแล้ว':'Wear washed clothes',true]]
+        : [[top],[pair,i%2===0],[underwear],[socks]])
+    }
+    const spare = [[underwear],[w==='rain'?(th?'ถุงเท้า 2 คู่':'2 pairs of socks'):socks]]
+    if (w==='hot') spare.unshift([top])
+    card(th?'เผื่อไว้':'Spare',spare,true)
   }
-  calc.hidden = false
+  calc.querySelectorAll('[data-step]').forEach(button => button.onclick = () => {
+    d.value = Math.min(14,Math.max(1,Math.round(Number(d.value)||3)+Number(button.dataset.step)))
+    run(false)
+  })
+  d.onchange = () => {d.value = Math.min(14,Math.max(1,Math.round(Number(d.value)||3)));run(false)}
+  calc.addEventListener('input',()=>run(false))
+  calc.querySelector('#calc-go').onclick = () => run(true)
+  run(false)
+  document.querySelector('.counter').hidden = false
+}
+const tabs = [...document.querySelectorAll('.legs a')]
+if (tabs.length) {
+  const stops = [...document.querySelectorAll('section[data-leg]')]
+  let active
+  function markLeg() {
+    const current = stops.filter(s=>s.getBoundingClientRect().top <= innerHeight*.32).pop()?.dataset.leg || null
+    if (active===current) return
+    active=current
+    tabs.forEach(t=>t.dataset.leg===current ? t.setAttribute('aria-current','location') : t.removeAttribute('aria-current'))
+  }
+  addEventListener('scroll',markLeg,{passive:true})
+  addEventListener('resize',markLeg)
+  markLeg()
 }
