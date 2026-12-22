@@ -185,3 +185,38 @@ if (tabs.length) {
   addEventListener('resize',markLeg)
   markLeg()
 }
+
+// House checks are independent of the bag list.
+const leave = document.querySelector('#leave')
+if (leave) {
+  const checks = [...leave.querySelectorAll('input[type=checkbox]')]
+  const status = leave.querySelector('#leave-status')
+  const clear = leave.querySelector('#leave-clear')
+  function renderLeave() {
+    const n = checks.filter(box => box.checked).length
+    status.textContent = n === checks.length ? status.dataset.done : status.dataset.count.replace('{n}', n)
+  }
+  function saveLeave() {
+    renderLeave()
+    try { sessionStorage.setItem('leave-v1', JSON.stringify(checks.map(box => box.checked))) } catch {}
+  }
+  function restoreLeave() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('leave-v1'))
+      if (Array.isArray(saved)) checks.forEach((box,i) => box.checked = saved[i] === true)
+    } catch {}
+    renderLeave()
+    const now = new Date()
+    const date = now.getFullYear()*10000 + (now.getMonth()+1)*100 + now.getDate()
+    leave.querySelector('#leave-season').hidden = date < 20261222 || date > 20270105
+  }
+  leave.addEventListener('change', saveLeave)
+  clear.onclick = () => {
+    checks.forEach(box => box.checked = false)
+    saveLeave()
+  }
+  restoreLeave()
+  window.addEventListener('pageshow', restoreLeave)
+  clear.hidden = false
+  leave.querySelector('.leave-tools').hidden = false
+}
