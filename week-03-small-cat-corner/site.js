@@ -71,3 +71,25 @@ if (printButton) {
   printButton.hidden = false
   printButton.onclick = () => window.print()
 }
+
+;(()=>{
+ const section=document.getElementById('check')
+ if(!section)return
+ const key='check-v1',boxes=[...section.querySelectorAll('input')]
+ const status=section.querySelector('[role=status]')
+ function update(){
+   const ticks=boxes.map(box=>box.checked)
+   status.textContent=status.dataset.format.replace('{n}',ticks.filter(Boolean).length)
+   try{sessionStorage.setItem(key,JSON.stringify(ticks))}catch{}
+ }
+ let saved
+ try{saved=JSON.parse(sessionStorage.getItem(key))}catch{}
+ boxes.forEach((box,i)=>{
+   box.checked=saved?.[i]===true
+   box.hidden=false
+   box.addEventListener('change',update)
+ })
+ section.querySelector('.tick-actions').hidden=false
+ section.querySelector('button').onclick=()=>{boxes.forEach(box=>box.checked=false);update()}
+ update()
+})()
