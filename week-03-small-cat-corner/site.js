@@ -93,3 +93,18 @@ if (printButton) {
  section.querySelector('button').onclick=()=>{boxes.forEach(box=>box.checked=false);update()}
  update()
 })()
+
+;(()=>{
+ const root=document.querySelector('.kitty')
+ if(!root)return
+ const pads=root.querySelector('.pads'), status=root.querySelector('[role=status]'), fallback=status.textContent
+ const [start,...rest]=pads.children
+ rest.forEach(b=>b.hidden=true)
+ pads.hidden=false
+ status.textContent=status.dataset.ready
+ start.onclick=async()=>{
+   start.disabled=true
+   try{(await import('./play.js')).default(root)}
+   catch(error){pads.hidden=true;status.textContent=fallback}
+ }
+})()
