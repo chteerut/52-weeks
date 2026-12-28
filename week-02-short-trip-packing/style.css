@@ -507,5 +507,5 @@ html{scroll-padding:1rem 0 calc(var(--barH) + 1rem + env(safe-area-inset-bottom)
 .leave-list .tick{margin:0}
 .leave-ticket small{display:block;padding:.85rem 1rem;border-top:1px dashed var(--perf);color:var(--muted);font-size:.94rem}
 .cells a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
-#back{padding-top:1rem}
-@media print{#leave,#back{display:none!important}}
+#daybag,#back{padding-top:1rem}
+@media print{#leave,#back,#daybag{display:none!important}}

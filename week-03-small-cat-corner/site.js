@@ -104,7 +104,7 @@ if (printButton) {
  status.textContent=status.dataset.ready
  start.onclick=async()=>{
    start.disabled=true
-   try{(await import('./play.js')).default(root)}
+   try{await (await import('./play.js')).default(root)}
    catch(error){pads.hidden=true;status.textContent=fallback}
  }
 })()

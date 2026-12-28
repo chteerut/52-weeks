@@ -1,10 +1,12 @@
-import * as T from './vendor/three.module.min.js'
-
-export default function play(root){
+export default async function play(root){
+ const surface=document.createElement('canvas')
+ const context=surface.getContext('webgl2',{antialias:true}) || surface.getContext('webgl',{antialias:true})
+ if(!context) throw new Error('WebGL unavailable')
+ const T=await import('./vendor/three.module.min.js')
  const [start,pet,feed,toy,pause]=root.querySelectorAll('button')
  const lines=root.dataset.lines.split('|'), pauseLabel=pause.getAttribute('aria-label')
  const img=root.querySelector('img'), frame=img.parentNode, bubble=frame.querySelector('b'), status=root.querySelector('[role=status]')
- const renderer=new T.WebGLRenderer({antialias:true}), canvas=renderer.domElement
+ const renderer=new T.WebGLRenderer({canvas:surface,context,antialias:true}), canvas=renderer.domElement
  canvas.setAttribute('role','img');canvas.setAttribute('aria-label',img.alt)
  const room=new T.Scene(), camera=new T.OrthographicCamera(-5,5,3.125,-3.125,.1,60)
  camera.position.set(3,10,18);camera.lookAt(0,1,0)

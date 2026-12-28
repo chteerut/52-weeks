@@ -393,6 +393,6 @@ header.wrap{grid-template-columns:1fr auto 1fr}.logo{grid-column:2;font:600 1.5r
 .pads button:disabled{opacity:.55}
 .kitty p{margin:.7rem auto;color:var(--accent);font-weight:600}
 @media(max-width:480px){.pads button:not(:first-child){flex:1 0 42%;padding:.2rem}}
-@media print{#play,.chips a[href="#play"]{display:none}}
+@media print{.skip,#play,.chips a[href="#play"]{display:none}}
 
 @media(max-width:390px){.stage b:not(:empty){font-size:.875rem;padding:.18rem .65rem}}
