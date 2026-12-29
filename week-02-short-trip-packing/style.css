@@ -369,6 +369,7 @@ section.s{padding:4rem 0}
 .itin li:last-child::after{display:none}
 .itin li:last-child::before{background:var(--accent)}
 .itin p{margin:.3rem 0 0}
+#daybag .itin + p{margin-top:1.25rem}
 
 /* organizers = add-on tickets */
 .disclose{display:flex;gap:.75rem;padding:1rem 1.25rem;margin:0 0 1.5rem;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--r);font-size:.9375rem;max-width:none}
