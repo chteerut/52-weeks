@@ -510,3 +510,12 @@ html{scroll-padding:1rem 0 calc(var(--barH) + 1rem + env(safe-area-inset-bottom)
 .cells a{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
 #daybag,#back{padding-top:1rem}
 @media print{#leave,#back,#daybag{display:none!important}}
+#liquids{padding-top:1rem}
+.liquid-rules{max-width:46rem;background:var(--z3);padding:1rem;border-radius:var(--r);margin-bottom:1.5rem}
+.liquid-rules ul{margin:0;padding-left:1.3rem}
+.liquid-rules li{margin-top:.5rem}
+#liquids .itin{margin:1rem 0 1.25rem}
+#liquids small{display:block;max-width:46rem;font-size:.95rem}
+#liquids a{font-weight:600;text-decoration:underline}
+@media print{#liquids{display:none!important}}
+#liquids small+p{margin-top:1rem}
